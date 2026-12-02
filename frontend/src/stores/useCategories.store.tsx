@@ -6,6 +6,7 @@ import handleErrorMessage from "../utils/handleErrorMessage.util.tsx";
 interface TerciaryCategory {
     name: string;
     image_url: string;
+    image_public_id: string;
 }
 
 interface TerciaryCategories {
@@ -15,6 +16,7 @@ interface TerciaryCategories {
 interface SecondaryCategory {
     name: string;
     image_url: string;
+    image_public_id: string;
     subcategories: TerciaryCategories;
 }
 
@@ -25,6 +27,7 @@ interface SecondaryCategories {
 interface PrimaryCategory {
     name: string;
     image_url: string;
+    image_public_id: string;
     subcategories: SecondaryCategories;
 }
 
@@ -77,7 +80,7 @@ const SECONDARY_CATEGORY_URL = `${CATEGORY_URL}/secondary`;
 const TERCIARY_CATEGORY_URL = `${CATEGORY_URL}/terciary`;
 
 export const useCategoriesStore = create<CategoriesState>((set, get) => ({
-    isUpdating: false,
+    isUpdating: true,
     isDeleting: false,
     selectedPrimaryCategory: null,
     selectedSecondaryCategory: null,
@@ -90,10 +93,13 @@ export const useCategoriesStore = create<CategoriesState>((set, get) => ({
 
     fetchCategories: async () => {
         try {
+            set({ isUpdating: true });
             const res = await axiosInstance.get(CATEGORY_URL);
             set({ categories: res.data.data });
         } catch (error) {
             handleErrorMessage(error, "fetchCategories");
+        } finally {
+            set({ isUpdating: false });
         }
     },
 
@@ -101,7 +107,7 @@ export const useCategoriesStore = create<CategoriesState>((set, get) => ({
         try {
             set({ isUpdating: true });
             const res = await axiosInstance.post(PRIMARY_CATEGORY_URL, categoryForm);
-            set((state) => ({ categories: { ...state.categories, [res.data.data.id]: { name: res.data.data.name, image_url: res.data.data.image_url, subcategories: {} } } }));
+            set((state) => ({ categories: { ...state.categories, [res.data.data.id]: { name: res.data.data.name, image_url: res.data.data.image_url, image_public_id: res.data.data.image_public_id, subcategories: {} } } }));
             toast.success("Primary category created successfully");
         } catch (error) {
             handleErrorMessage(error, "createCategory");
@@ -114,7 +120,7 @@ export const useCategoriesStore = create<CategoriesState>((set, get) => ({
         try {
             set({ isUpdating: true });
             const res = await axiosInstance.put(`${PRIMARY_CATEGORY_URL}/${id}`, categoryForm);
-            set((state) => ({ categories: { ...state.categories, [id]: { name: res.data.data.name, image_url: res.data.data.image_url, subcategories: { ...state.categories[id].subcategories } } } }));
+            set((state) => ({ categories: { ...state.categories, [id]: { name: res.data.data.name, image_url: res.data.data.image_url, image_public_id: res.data.data.image_public_id, subcategories: { ...state.categories[id].subcategories } } } }));
             toast.success("Primary category updated successfully");
         } catch (error) {
             handleErrorMessage(error, "updateCategory");
@@ -143,7 +149,7 @@ export const useCategoriesStore = create<CategoriesState>((set, get) => ({
             set({ isUpdating: true });
             const res = await axiosInstance.post(SECONDARY_CATEGORY_URL, subCategoryForm);
             let newCategories = get().categories;
-            newCategories[Number(get().selectedPrimaryCategory)].subcategories[res.data.data.id] = { name: res.data.data.name, image_url: res.data.data.image_url, subcategories: {} };
+            newCategories[Number(get().selectedPrimaryCategory)].subcategories[res.data.data.id] = { name: res.data.data.name, image_url: res.data.data.image_url, image_public_id: res.data.data.image_public_id, subcategories: {} };
             set({ categories: newCategories });
             toast.success("Secondary category created successfully");
         } catch (error) {
@@ -158,7 +164,7 @@ export const useCategoriesStore = create<CategoriesState>((set, get) => ({
             set({ isUpdating: true });
             const res = await axiosInstance.put(`${SECONDARY_CATEGORY_URL}/${id}`, subCategoryForm);
             let newCategories = get().categories;
-            newCategories[Number(get().selectedPrimaryCategory)].subcategories[id] = { name: res.data.data.name, image_url: res.data.data.image_url, subcategories: { ...newCategories[Number(get().selectedPrimaryCategory)].subcategories[id].subcategories } };
+            newCategories[Number(get().selectedPrimaryCategory)].subcategories[id] = { name: res.data.data.name, image_url: res.data.data.image_url, image_public_id: res.data.data.image_public_id, subcategories: { ...newCategories[Number(get().selectedPrimaryCategory)].subcategories[id].subcategories } };
             set({ categories: newCategories });
             toast.success("Secondary category updated successfully");
         } catch (error) {
@@ -190,7 +196,8 @@ export const useCategoriesStore = create<CategoriesState>((set, get) => ({
             let newCategories = get().categories;
             newCategories[Number(get().selectedPrimaryCategory)].subcategories[Number(get().selectedSecondaryCategory)].subcategories[res.data.data.id] = {
                 name: res.data.data.name,
-                image_url: res.data.data.image_url,
+                image_url: res.data.data.image_url, 
+                image_public_id: res.data.data.image_public_id
             };
             set({ categories: newCategories });
             toast.success("Terciary category created successfully");
@@ -206,7 +213,7 @@ export const useCategoriesStore = create<CategoriesState>((set, get) => ({
             set({ isUpdating: true });
             const res = await axiosInstance.put(`${TERCIARY_CATEGORY_URL}/${id}`, subCategoryForm);
             let newCategories = get().categories;
-            newCategories[Number(get().selectedPrimaryCategory)].subcategories[Number(get().selectedSecondaryCategory)].subcategories[id] = { name: res.data.data.name, image_url: res.data.data.image_url };
+            newCategories[Number(get().selectedPrimaryCategory)].subcategories[Number(get().selectedSecondaryCategory)].subcategories[id] = { name: res.data.data.name, image_url: res.data.data.image_url, image_public_id: res.data.data.image_public_id };
             set({ categories: newCategories });
             toast.success("Terciary category updated successfully");
         } catch (error) {
