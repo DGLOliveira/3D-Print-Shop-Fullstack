@@ -2,6 +2,9 @@ import { useState, useEffect, type JSX } from "react"
 import { SquarePlus } from 'lucide-react'
 import { useOutletContext, Link } from "react-router"
 import { toast } from "react-hot-toast"
+import { AdvancedImage } from "@cloudinary/react"
+
+import cloudinary from "../../lib/cloudinary.lib.ts"
 import { useBrandsStore, type BrandForm } from "../../stores/useBrands.store.tsx"
 import handleImageUpload from "../../utils/handleImageUpload.util.tsx"
 
@@ -54,14 +57,13 @@ export const ManageBrands = () => {
                         <SquarePlus className="size-20 mb-2" onClick={() => setPage("add")} />
                         <span className="text-2xl">Add Brand</span>
                     </div>
-                    {brands.map((brand, index) => (
+                    {brands.map((brand, index) => {
+                        const currImage = cloudinary.image(brand.image_public_id)
+                        return (
                         <div key={index} className="card flex-row w-80 h-40 bg-base-100 shadow-sm border hover:border-info box-border p-2">
                             <div className="flex flex-col justify-evenly items-center">
                                 <figure className="w-25 h-25">
-                                    <img
-                                        className="w-full h-full object-contain"
-                                        src={brand.image_url ? brand.image_url : "https://stackoverflow.com/does-not-exist.png"}
-                                    />
+                                    <AdvancedImage cldImg={currImage}/>
                                 </figure>
                                     <div className="card-actions">
                                         <button className="btn btn-primary w-25" onClick={() => { setPage("edit"); selectBrand(index) }}>Edit</button>
@@ -72,7 +74,7 @@ export const ManageBrands = () => {
                                 <a href={brand.website} target="_blank" className="link link-info">{brand.website}</a>
                             </div>
                         </div>
-                    ))}
+                    )})}
                 </div>
             </div>
         )
