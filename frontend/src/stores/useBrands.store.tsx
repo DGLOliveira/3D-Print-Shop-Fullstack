@@ -15,6 +15,7 @@ export interface Brand {
     name: string;
     website: string;
     image_url: string;
+    image_public_id: string;
     summary: string;
 }
 
@@ -35,7 +36,7 @@ interface BrandsState {
 
 
 export const useBrandsStore = create<BrandsState>((set, get) => ({
-    isUpdating: false,
+    isUpdating: true,
     isDeleting: false,
     brands: [],
     selectedBrand: null,
