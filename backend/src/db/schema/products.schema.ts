@@ -88,10 +88,10 @@ export const modelsTable = pgTable(
         id: integer().primaryKey().generatedAlwaysAsIdentity(),
         name: varchar({ length: 255 }).unique().notNull(),
         brand_id: integer("brand_id").references(() => brandsTable.id).notNull(),
-        collection_id: integer("collection_id").references(() => collectionsTable.id).notNull(),
+        collection_id: integer("collection_id").references(() => collectionsTable.id),
         primary_category_id: integer("primary_category_id").references(() => primaryCategoriesTable.id).notNull(),
-        secondary_category_id: integer("secondary_category_id").references(() => secondaryCategoriesTable.id).notNull(),
-        terciary_category_id: integer("terciary_category_id").references(() => terciaryCategoriesTable.id).notNull(),
+        secondary_category_id: integer("secondary_category_id").references(() => secondaryCategoriesTable.id),
+        terciary_category_id: integer("terciary_category_id").references(() => terciaryCategoriesTable.id),
         ...timestamps
     }
 )
@@ -110,7 +110,7 @@ export const productsTable = pgTable(
 
 //Example, in Samsung Galaxy S10 Pro, the Version is relative to different colors and/or capacity
 
-export const VersionsTable = pgTable(
+export const versionsTable = pgTable(
     "product_versions",
     {
         id: integer().primaryKey().generatedAlwaysAsIdentity(),
@@ -131,6 +131,8 @@ export const productImagesTable = pgTable(
         id: integer().primaryKey().generatedAlwaysAsIdentity(),
         image_url: varchar({ length: 255 }).notNull(),
         image_public_id: varchar({ length: 255 }), 
+        name: varchar({ length: 255 }).notNull(),
+        alt: varchar({ length: 255 }).notNull(),
         ...timestamps
     }
 )
@@ -153,7 +155,8 @@ export const descriptionToVersionsTable = pgTable(
     "description_to_versions",
     {
         description_id: integer("description_id").references(() => productDescriptionsTable.id).notNull(),
-        version_id: integer("version_id").references(() => VersionsTable.id).notNull(),
+        version_id: integer("version_id").references(() => versionsTable.id).notNull(),
+        index: smallint().notNull(),
         ...timestamps
     },
     (table) => [
@@ -164,7 +167,7 @@ export const descriptionToVersionsTable = pgTable(
 export const imageToVersionsTable = pgTable(
     "image_to_versions",
     {
-        version_id: integer("version_id").references(() => VersionsTable.id).notNull(),
+        version_id: integer("version_id").references(() => versionsTable.id).notNull(),
         image_id: integer("image_id").references(() => productImagesTable.id).notNull(),
         index: smallint().notNull(),
         ...timestamps
