@@ -17,6 +17,7 @@ import Login from './Pages/Account Pages/Login.page.tsx'
 import Admin from './Pages/Admin Pages/Admin.page.tsx'
 import ManageBrands from './Pages/Admin Pages/ManageBrands.page.tsx'
 import ManageCategories from './Pages/Admin Pages/ManageCategories.page.tsx'
+import ManageProducts from './Pages/Admin Pages/ManageProducts.page.tsx'
 
 //Company Pages
 import Company from './Pages/Company Pages/Company.page.tsx'
@@ -88,6 +89,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="admin" element={<Admin />} >
             <Route path="manage-brands" element={<ManageBrands />} />
             <Route path="manage-categories" element={<ManageCategories />} />
+            <Route path="manage-products" element={<ManageProducts />} />
           </Route>
           <Route path="*" element={<NoPage />} />
         </Route>
