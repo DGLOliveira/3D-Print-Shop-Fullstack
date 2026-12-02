@@ -15,7 +15,8 @@ function formatData(data) {
         name: data[0].name,
         website: data[0].website,
         summary: data[0].summary,
-        image_url: data[0].image_url
+        image_url: data[0].image_url,
+        image_public_id: data[0].image_public_id
     }
     return formattedData;
 }
@@ -24,7 +25,6 @@ export const getAllBrands = async (req, res) => {
     try {
         const result = await db.select().from(brandsTable);
         const formattedBrands = result.map((brand) => formatData([brand]));
-        console.log(formattedBrands)
         return res.status(200).json({ success: true, data: formattedBrands });
     } catch (error) {
         console.log(error);
