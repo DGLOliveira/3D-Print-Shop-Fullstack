@@ -2,6 +2,9 @@ import { useState, useEffect, type JSX } from "react"
 import { SquarePlus } from 'lucide-react'
 import { useOutletContext, Link } from "react-router"
 import { toast } from "react-hot-toast"
+import { AdvancedImage } from '@cloudinary/react';
+
+import cloudinary from "../../lib/cloudinary.lib.ts"
 import { useCategoriesStore, type CategoryForm, type SubCategoryForm } from "../../stores/useCategories.store.tsx"
 import handleImageUpload from "../../utils/handleImageUpload.util.tsx"
 
@@ -83,14 +86,13 @@ const ManageCategories = () => {
             <SquarePlus className="size-12" />
             <span className="text-md">Add Primary Category</span>
           </div>
-          {Object.keys(categories).map((primaryId, index) => (
+          {Object.keys(categories).map((primaryId, index) => {
+            const currPrimaryImage = cloudinary.image(categories[Number(primaryId)].image_public_id)
+            return(
             <div key={index} className="card flex-row w-200 bg-base-100 shadow-sm border border-neutral">
               <div className="flex flex-col">
                 <figure className="w-25 h-25">
-                  <img
-                    className="w-full h-full object-contain"
-                    src={categories[Number(primaryId)].image_url ? categories[Number(primaryId)].image_url : "https://stackoverflow.com/does-not-exist.png"}
-                  />
+                  <AdvancedImage cldImg={currPrimaryImage}/>
                 </figure>
                 <div className="card-actions">
                   <button className="btn btn-primary w-25" onClick={() => { setEditPrimary(Number(primaryId)) }}>Edit</button>
@@ -108,15 +110,14 @@ const ManageCategories = () => {
                       <span className="text-md">Add Secondary Category</span>
                     </div>
 
-                    {categories[Number(primaryId)].subcategories && Object.keys(categories[Number(primaryId)].subcategories).map((secondaryId, secondaryIndex) => (
+                    {categories[Number(primaryId)].subcategories && Object.keys(categories[Number(primaryId)].subcategories).map((secondaryId, secondaryIndex) => {
+                      const currSecondaryImage = cloudinary.image(categories[Number(primaryId)].subcategories[Number(secondaryId)].image_public_id)
+                      return(
                       <div key={secondaryIndex} className="card flex-row w-full  bg-base-100 shadow-sm border border-neutral mt-2">
 
                         <div className="flex flex-col">
                           <figure className="w-20 h-20">
-                            <img
-                              className="w-full h-full object-contain"
-                              src={categories[Number(primaryId)].subcategories[Number(secondaryId)].image_url ? categories[Number(primaryId)].subcategories[Number(secondaryId)].image_url : "https://stackoverflow.com/does-not-exist.png"}
-                            />
+                            <AdvancedImage cldImg={currSecondaryImage}/>
                           </figure>
                           <div className="card-actions">
                             <button className="btn btn-primary w-20" onClick={() => { setEditSecondary(Number(primaryId), Number(secondaryId)) }}>Edit</button>
@@ -133,35 +134,33 @@ const ManageCategories = () => {
                                 <SquarePlus className="size-6" />
                                 <span className="text-md">Add Terciary Category</span>
                               </div>
-                              {categories[Number(primaryId)].subcategories[Number(secondaryId)].subcategories && Object.keys(categories[Number(primaryId)].subcategories[Number(secondaryId)].subcategories).map((terciaryId, terciaryIndex) => (
-                                <div key={terciaryIndex} className="card bg-base-200 shadow-sm flex flex-row justify-center gap-2 items-center border border-neutral hover:cursor-pointer">
-
-                                  <div className="flex flex-col">
-                                    <figure className="w-20 h-20">
-                                      <img
-                                        className="w-full h-full object-contain"
-                                        src={categories[Number(primaryId)].subcategories[Number(secondaryId)].subcategories[Number(terciaryId)].image_url ? categories[Number(primaryId)].subcategories[Number(secondaryId)].subcategories[Number(terciaryId)].image_url : "https://stackoverflow.com/does-not-exist.png"}
-                                      />
-                                    </figure>
-                                  </div>
-                                  <div className="card-body">
-                                    <h2 className="card-title">{categories[Number(primaryId)].subcategories[Number(secondaryId)].subcategories[Number(terciaryId)].name}</h2>
-                                  </div>
+                              {categories[Number(primaryId)].subcategories[Number(secondaryId)].subcategories && Object.keys(categories[Number(primaryId)].subcategories[Number(secondaryId)].subcategories).map((terciaryId, terciaryIndex) => {
+                                const currTerciaryImage = cloudinary.image(categories[Number(primaryId)].subcategories[Number(secondaryId)].subcategories[Number(terciaryId)].image_public_id)
+                                return (
+                                  <div key={terciaryIndex} className="card bg-base-200 shadow-sm flex flex-row justify-center gap-2 items-center border border-neutral hover:cursor-pointer">
+                                    <div className="flex flex-col">
+                                      <figure className="w-20 h-20">
+                                        <AdvancedImage cldImg={currTerciaryImage} />
+                                      </figure>
+                                    </div>
+                                    <div className="card-body">
+                                      <h2 className="card-title">{categories[Number(primaryId)].subcategories[Number(secondaryId)].subcategories[Number(terciaryId)].name}</h2>
+                                    </div>
                                     <div className="card-actions mr-2">
                                       <button className="btn btn-primary w-20" onClick={() => { setEditTerciary(Number(primaryId), Number(secondaryId), Number(terciaryId)) }}>Edit</button>
                                     </div>
-                                </div>
-                              ))}
+                                  </div>)
+                              })}
                             </div>
                           </div>
                         </div>
                       </div>
-                    ))}
+                    )})}
                   </div>
                 </div>
               </div>
             </div>
-          ))}
+          )})}
         </div>
       </div>
     )
