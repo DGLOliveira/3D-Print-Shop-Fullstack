@@ -17,6 +17,7 @@ function formatCategories(categories) {
             formattedResult[category.primary_categories.id] = {
                 name: category.primary_categories.name,
                 image_url: category.primary_categories.image_url,
+                image_public_id: category.primary_categories.image_public_id,
                 subcategories: {}
             }
         }
@@ -28,6 +29,7 @@ function formatCategories(categories) {
                     [category.secondary_categories.id]: {
                         name: category.secondary_categories.name,
                         image_url: category.secondary_categories.image_url,
+                        image_public_id: category.secondary_categories.image_public_id,
                         subcategories: {}
                     }
                 }
@@ -41,7 +43,8 @@ function formatCategories(categories) {
                     ...formattedResult[category.primary_categories.id].subcategories[category.secondary_categories.id].subcategories,
                     [category.terciary_categories.id]: {
                         name: category.terciary_categories.name,
-                        image_url: category.terciary_categories.image_url
+                        image_url: category.terciary_categories.image_url,
+                        image_public_id: category.terciary_categories.image_public_id
                     }
                 }
             }
@@ -54,7 +57,6 @@ function formatCategories(categories) {
 export const getAllCategories = async (req, res) => {
     try {
         const result = await db.select().from(primaryCategoriesTable).leftJoin(secondaryCategoriesTable, eq(primaryCategoriesTable.id, secondaryCategoriesTable.primary_id)).leftJoin(terciaryCategoriesTable, eq(secondaryCategoriesTable.id, terciaryCategoriesTable.secondary_id));
-        console.log(result)
         const formattedCategories = formatCategories(result);
         return res.status(200).json({ success: true, data: formattedCategories });
     } catch (error) {
